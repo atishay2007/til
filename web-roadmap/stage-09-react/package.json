@@ -1,0 +1,13 @@
+{
+  "name": "stage-09-react-habits",
+  "private": true,
+  "version": "0.1.0",
+  "dependencies": {
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "typescript": "^5.6.0"
+  }
+}
