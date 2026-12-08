@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIT Survival Hub</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 36px auto; padding: 0 16px; background: #0f172a; color: #e2e8f0; }
+    section { background: #1e293b; padding: 18px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #334155; }
+    input, button { padding: 8px 10px; border-radius: 6px; border: 1px solid #334155; }
+    input { background: #0f172a; color: #f8fafc; margin-right: 8px; }
+    button { background: #38bdf8; color: #0f172a; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>VIT Survival Hub</h1>
+
+  <section>
+    <h2>75% Attendance Calculator</h2>
+    <form id="att-form">
+      <input id="attended" type="number" placeholder="Attended" min="0" required>
+      <input id="total" type="number" placeholder="Total classes" min="1" required>
+      <button type="submit">Check</button>
+    </form>
+    <p id="att-result"></p>
+  </section>
+
+  <section>
+    <h2>Shared Course Notes</h2>
+    <ul id="notes-list"></ul>
+  </section>
+
+  <script>
+    const attForm = document.getElementById("att-form");
+    const attResult = document.getElementById("att-result");
+    const notesList = document.getElementById("notes-list");
+
+    attForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const attended = document.getElementById("attended").value;
+      const total = document.getElementById("total").value;
+      const res = await fetch(`/api/attendance?attended=${attended}&total=${total}`);
+      const data = await res.json();
+      attResult.textContent = data.error
+        ? data.error
+        : `${data.currentPct}% (${data.status === "safe" ? `can bunk ${data.canBunk}` : `need ${data.needToAttend} more`})`;
+    });
+
+    fetch("/api/notes")
+      .then((r) => r.json())
+      .then((items) => {
+        notesList.innerHTML = items
+          .map((n) => `<li><strong>${n.course}</strong>: ${n.title} (${n.rating}/5 by ${n.author})</li>`)
+          .join("");
+      });
+  </script>
+</body>
+</html>
